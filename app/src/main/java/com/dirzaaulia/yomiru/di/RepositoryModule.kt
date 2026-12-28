@@ -17,6 +17,7 @@ val repositoryModule = module {
     }
     single<WatchRepository> {
         WatchRepositoryImpl(
+            context = androidContext(),
             httpClient = get(named(KtorClientQualifiers.YOMIRU_HTTP_CLIENT))
         )
     }

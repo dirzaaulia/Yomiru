@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 data class WatchUiState(
     val selectedFilter: WatchFilter = WatchFilter.ALL,
+    val countryCode: String = "ID",
     val items: List<WatchCatalogItem> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
@@ -24,26 +25,40 @@ data class WatchUiState(
 class WatchViewModel(
     private val repository: WatchRepository,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(WatchUiState())
+    private val initialCountry = repository.detectedCountryCode()
+    private val _uiState = MutableStateFlow(WatchUiState(countryCode = initialCountry))
     val uiState: StateFlow<WatchUiState> = _uiState.asStateFlow()
 
     init {
-        loadCatalog(WatchFilter.ALL)
+        loadCatalog(WatchFilter.ALL, initialCountry)
     }
 
     fun selectFilter(filter: WatchFilter) {
         if (_uiState.value.selectedFilter == filter && _uiState.value.items.isNotEmpty()) return
-        loadCatalog(filter)
+        loadCatalog(filter, _uiState.value.countryCode)
+    }
+
+    fun selectCountry(countryCode: String) {
+        val cc = countryCode.trim().uppercase()
+        if (_uiState.value.countryCode == cc && _uiState.value.items.isNotEmpty()) return
+        loadCatalog(_uiState.value.selectedFilter, cc)
     }
 
     fun refresh() {
-        loadCatalog(_uiState.value.selectedFilter)
+        loadCatalog(_uiState.value.selectedFilter, _uiState.value.countryCode)
     }
 
-    fun loadCatalog(filter: WatchFilter) {
-        _uiState.update { it.copy(selectedFilter = filter, isLoading = true, errorMessage = null) }
+    fun loadCatalog(filter: WatchFilter, countryCode: String = _uiState.value.countryCode) {
+        _uiState.update {
+            it.copy(
+                selectedFilter = filter,
+                countryCode = countryCode,
+                isLoading = true,
+                errorMessage = null,
+            )
+        }
         viewModelScope.launch {
-            repository.getCatalog(filter)
+            repository.getCatalog(filter = filter, countryCode = countryCode)
                 .onSuccess { list ->
                     _uiState.update { it.copy(items = list, isLoading = false, errorMessage = null) }
                 }
@@ -61,7 +76,7 @@ class WatchViewModel(
     fun loadEpisodes(anilistId: Int) {
         _uiState.update { it.copy(isLoadingEpisodes = true, episodes = emptyList()) }
         viewModelScope.launch {
-            repository.getEpisodes(anilistId)
+            repository.getEpisodes(anilistId, _uiState.value.countryCode)
                 .onSuccess { eps ->
                     _uiState.update { it.copy(episodes = eps, isLoadingEpisodes = false) }
                 }

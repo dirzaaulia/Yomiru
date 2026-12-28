@@ -76,6 +76,8 @@ fun WatchScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     var filterMenuExpanded by remember { mutableStateOf(false) }
+    var regionMenuExpanded by remember { mutableStateOf(false) }
+    val regions = remember { listOf("ID", "SG", "MY", "TH", "VN", "PH", "IN", "TW", "US", "JP", "ALL") }
 
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val isExpanded = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
@@ -158,6 +160,53 @@ fun WatchScreen(
 
                 Spacer(modifier = Modifier.weight(1f))
 
+                Box {
+                    Surface(
+                        shape = CutCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .clip(CutCornerShape(8.dp))
+                            .clickable { regionMenuExpanded = true },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = state.countryCode,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Icon(
+                                imageVector = Icons.Default.ArrowDropDown,
+                                contentDescription = "Select region",
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+
+                    DropdownMenu(
+                        expanded = regionMenuExpanded,
+                        onDismissRequest = { regionMenuExpanded = false },
+                    ) {
+                        regions.forEach { code ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = code,
+                                        fontWeight = if (code == state.countryCode) FontWeight.Black else FontWeight.Normal,
+                                    )
+                                },
+                                onClick = {
+                                    regionMenuExpanded = false
+                                    viewModel.selectCountry(code)
+                                },
+                            )
+                        }
+                    }
+                }
+
                 IconButton(onClick = onSearchClick) {
                     Icon(
                         imageVector = Icons.Default.Search,
@@ -205,7 +254,7 @@ fun WatchScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = state.errorMessage
-                                    ?: "No playable episodes available in your region for this filter yet.",
+                                    ?: "No playable episodes available in ${state.countryCode} for this filter yet. Try switching region.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
