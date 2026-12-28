@@ -1,42 +1,312 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sumi-e (墨絵) construction of 本 「ほん」 — the Yomiru mark.
+
+    This is the single source of truth for the mark. SumiESplash reads every
+    named path out of this drawable at runtime and reveals them stroke by
+    stroke, so the geometry lives here rather than being duplicated in Kotlin.
+    scripts/preview_sumi_e.py renders the same timeline offline, and
+    scripts/verify_ink_strokes.py checks the five strokes still reconstruct the
+    launcher icon exactly.
+
+    The glyph is not a flat silhouette: it is decomposed into its five real
+    brush strokes, each traced along the exact Mincho contour used by
+    ic_launcher_foreground.xml so the settled frame is pixel-identical to the
+    shipped app icon.
+
+    Stroke order is the canonical Japanese one for 本:
+        1  横  yokogaki  upper crossbar ....... left to right, flicking up at the tip
+        2  縦  tate      vertical spine ....... weighted descent, top to bottom
+        3  払  hatsu     left falling sweep ... from the spine, down and to the left
+        4  捺  natsu     right falling sweep .. sweeping out, pressing into the flare
+        5  横  yokogaki  lower crossbar ....... the mark that makes 本, not 木
+
+    Ink behaviour layered on top of the drawing:
+      bleed_n   wet halo bleeding into the paper fibres, drying away at the end
+      dry_n     飛白 hihaku — the dry-brush streaks the bristles leave behind
+      blot_*    pooled ink at the terminals where the brush came to rest
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- 
-        Animatable Calligraphy Vector for Splash Screen
-        Synchronized perfectly with ic_launcher_foreground.xml
-    -->
+    <!-- ================= WET INK HALOS (drawn beneath the strokes) ================= -->
 
-    <!-- STROKE 1: Top Bar -->
-    <path android:name="s1_1" android:strokeColor="#FFFFFF" android:strokeWidth="5.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 34,40 Q 54,38 74,40" />
-    <path android:name="s1_2" android:strokeColor="#FFFFFF" android:strokeWidth="2.5" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 31,39 L 36,40" />
-    <path android:name="s1_3" android:strokeColor="#FFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 72,40 L 76,41" />
+    <path
+        android:name="bleed_1"
+        android:pathData="M 32.90,43.54 L 66.28,43.54 L 67.32,42.15 L 68.36,40.77 L 69.22,39.38 L 69.74,39.56 L 71.64,41.29 L 73.03,42.50 L 73.20,42.50 L 74.93,44.23 L 74.93,44.40 L 74.58,44.75 L 74.24,44.75 L 74.06,44.92 L 33.59,44.92 L 33.07,44.57 L 33.07,44.05 L 32.90,43.88 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeAlpha="0.17"
+        android:trimPathEnd="0.0" />
 
-    <!-- STROKE 2: Vertical Spine -->
-    <path android:name="s2_1" android:strokeColor="#FFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 54,28 Q 53,50 54,75" />
-    <path android:name="s2_2" android:strokeColor="#FFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 54,75 L 50,71" />
-    <path android:name="s2_3" android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 52,26 L 55,28" />
+    <path
+        android:name="bleed_2"
+        android:pathData="M 50.89,33.16 L 50.89,74.67 L 51.06,75.02 L 52.62,75.02 L 52.79,74.84 L 53.83,74.84 L 54.52,74.50 L 55.04,74.50 L 56.08,73.98 L 56.42,73.63 L 56.42,35.41 L 56.94,34.89 L 57.29,34.89 L 57.63,34.71 L 58.32,34.02 L 58.32,33.68 L 58.15,33.50 L 57.29,33.50 L 57.11,33.33 L 56.08,33.33 L 55.90,33.16 L 54.17,33.16 L 54.00,32.98 L 52.27,32.98 L 52.10,32.81 L 51.06,32.81 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeAlpha="0.17"
+        android:trimPathEnd="0.0" />
 
-    <!-- STROKE 3: Left Sweep -->
-    <path android:name="s3_1" android:strokeColor="#FFFFFF" android:strokeWidth="5.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 54,42 Q 44,56 32,72" />
-    <path android:name="s3_2" android:strokeColor="#FFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 36,67 Q 31,71 28,74" />
+    <path
+        android:name="bleed_3"
+        android:pathData="M 47.77,45.09 L 47.25,46.13 L 47.25,46.48 L 46.74,47.51 L 46.74,47.86 L 46.22,48.72 L 46.22,49.07 L 44.49,52.53 L 44.14,52.88 L 43.28,54.61 L 42.24,55.99 L 42.06,56.51 L 41.55,57.03 L 41.55,57.20 L 40.68,58.24 L 40.68,58.41 L 39.30,59.97 L 39.30,60.14 L 38.43,61.01 L 38.43,61.18 L 34.63,64.98 L 34.45,64.98 L 33.76,65.68 L 33.59,65.68 L 33.07,66.19 L 32.90,66.19 L 32.55,66.54 L 32.55,66.71 L 32.90,67.06 L 33.07,67.06 L 35.84,65.68 L 36.18,65.33 L 36.53,65.33 L 36.88,64.98 L 37.39,64.81 L 38.26,64.12 L 38.78,63.95 L 39.82,63.08 L 40.34,62.91 L 40.85,62.39 L 41.03,62.39 L 42.06,61.52 L 42.24,61.52 L 43.45,60.31 L 43.62,60.31 L 44.66,59.28 L 44.83,59.28 L 46.91,57.20 L 46.91,57.03 L 48.98,54.78 L 48.98,54.61 L 50.02,53.39 L 50.37,52.70 L 50.71,52.36 L 50.89,52.36 L 51.06,52.53 L 50.89,52.88 L 50.89,45.09 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeAlpha="0.17"
+        android:trimPathEnd="0.0" />
 
-    <!-- STROKE 4: Right Sweep -->
-    <path android:name="s4_1" android:strokeColor="#FFFFFF" android:strokeWidth="5.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 54,42 Q 64,56 76,72" />
-    <path android:name="s4_2" android:strokeColor="#FFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 72,68 Q 76,72 80,74" />
+    <path
+        android:name="bleed_4"
+        android:pathData="M 56.42,47.34 L 56.59,47.17 L 56.42,46.82 L 56.77,46.30 L 57.11,46.82 L 57.11,47.17 L 57.29,47.34 L 57.29,47.69 L 57.46,47.86 L 57.46,48.21 L 57.63,48.38 L 57.81,49.24 L 58.15,49.76 L 58.15,50.11 L 58.50,50.63 L 58.50,50.97 L 59.02,51.84 L 59.02,52.18 L 59.54,53.05 L 59.54,53.39 L 59.88,53.74 L 60.05,54.09 L 60.05,54.43 L 60.40,54.78 L 61.44,56.85 L 61.78,57.20 L 61.78,57.37 L 62.13,57.72 L 62.13,57.89 L 62.48,58.24 L 62.48,58.41 L 62.82,58.76 L 63.17,59.45 L 64.55,61.01 L 64.55,61.18 L 64.90,61.35 L 64.90,61.52 L 66.11,62.74 L 66.11,62.91 L 66.28,62.91 L 68.88,65.33 L 69.05,65.33 L 70.09,66.19 L 70.43,66.37 L 70.78,66.37 L 71.12,65.68 L 71.12,65.33 L 71.30,64.98 L 72.16,63.95 L 72.16,63.77 L 73.03,62.91 L 73.20,62.91 L 74.06,62.22 L 74.41,62.04 L 74.93,62.04 L 75.45,61.70 L 75.45,61.35 L 75.10,61.01 L 74.76,61.01 L 71.64,59.45 L 71.30,59.10 L 70.78,58.93 L 70.43,58.58 L 69.91,58.41 L 69.57,58.06 L 69.39,58.06 L 69.05,57.72 L 68.36,57.37 L 66.97,56.16 L 66.80,56.16 L 66.11,55.47 L 65.94,55.47 L 64.72,54.26 L 64.55,54.26 L 62.48,52.18 L 62.48,52.01 L 61.09,50.63 L 61.09,50.45 L 60.57,49.94 L 60.57,49.76 L 59.88,49.07 L 59.88,48.90 L 59.36,48.38 L 59.19,47.86 L 58.50,46.99 L 58.32,46.48 L 57.98,46.13 L 57.46,45.09 L 56.42,45.09 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeAlpha="0.17"
+        android:trimPathEnd="0.0" />
 
-    <!-- STROKE 5: Lower Crossbar -->
-    <path android:name="s5_1" android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:trimPathEnd="0.0" android:pathData="M 42,62 Q 54,60 66,62" />
+    <path
+        android:name="bleed_5"
+        android:pathData="M 42.58,63.95 L 64.55,63.95 L 65.24,64.29 L 65.24,64.98 L 64.55,65.33 L 42.76,65.33 L 42.58,64.98 L 42.58,64.46 L 42.41,64.29 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeAlpha="0.17"
+        android:trimPathEnd="0.0" />
 
-    <!-- INK SPLATTERS -->
-    <path android:name="ink_splashes" android:fillColor="#FFFFFF" android:fillAlpha="0.0" android:pathData="
-        M 30,33 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0
-        M 78,36 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0
-        M 26,73 m -1.0,0 a 1.0,1.0 0 1,1 2,0 a 1.0,1.0 0 1,1 -2,0
-        M 82,75 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0
-        M 48,78 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0" />
+    <!-- ========================= CORNER BRACKETS 「 」 ========================= -->
+
+    <path
+        android:name="bracket_left"
+        android:pathData="M 28.23,44.14 L 22.43,44.14 L 22.43,55.99"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="miter"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="bracket_right"
+        android:pathData="M 85.58,49.42 L 85.58,61.26 L 79.77,61.26"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="miter"
+        android:trimPathEnd="0.0" />
+
+    <!-- ======================= THE FIVE BRUSH STROKES ======================= -->
+
+    <!-- STROKE 1 — 横 upper crossbar: pressed from the left, drawn right, tip flicks up -->
+    <path
+        android:name="stroke_1"
+        android:pathData="M 32.90,43.54 L 66.28,43.54 L 67.32,42.15 L 68.36,40.77 L 69.22,39.38 L 69.74,39.56 L 71.64,41.29 L 73.03,42.50 L 73.20,42.50 L 74.93,44.23 L 74.93,44.40 L 74.58,44.75 L 74.24,44.75 L 74.06,44.92 L 33.59,44.92 L 33.07,44.57 L 33.07,44.05 L 32.90,43.88 Z"
+        android:fillColor="#FFFFFF"
+        android:trimPathEnd="0.0" />
+
+    <!-- STROKE 2 — 縦 vertical spine: the anchor of the character, weighted and slow -->
+    <path
+        android:name="stroke_2"
+        android:pathData="M 50.89,33.16 L 50.89,74.67 L 51.06,75.02 L 52.62,75.02 L 52.79,74.84 L 53.83,74.84 L 54.52,74.50 L 55.04,74.50 L 56.08,73.98 L 56.42,73.63 L 56.42,35.41 L 56.94,34.89 L 57.29,34.89 L 57.63,34.71 L 58.32,34.02 L 58.32,33.68 L 58.15,33.50 L 57.29,33.50 L 57.11,33.33 L 56.08,33.33 L 55.90,33.16 L 54.17,33.16 L 54.00,32.98 L 52.27,32.98 L 52.10,32.81 L 51.06,32.81 Z"
+        android:fillColor="#FFFFFF"
+        android:trimPathEnd="0.0" />
+
+    <!-- STROKE 3 — 払 left falling sweep: leaves the spine, accelerates, tapers to nothing -->
+    <path
+        android:name="stroke_3"
+        android:pathData="M 47.77,45.09 L 47.25,46.13 L 47.25,46.48 L 46.74,47.51 L 46.74,47.86 L 46.22,48.72 L 46.22,49.07 L 44.49,52.53 L 44.14,52.88 L 43.28,54.61 L 42.24,55.99 L 42.06,56.51 L 41.55,57.03 L 41.55,57.20 L 40.68,58.24 L 40.68,58.41 L 39.30,59.97 L 39.30,60.14 L 38.43,61.01 L 38.43,61.18 L 34.63,64.98 L 34.45,64.98 L 33.76,65.68 L 33.59,65.68 L 33.07,66.19 L 32.90,66.19 L 32.55,66.54 L 32.55,66.71 L 32.90,67.06 L 33.07,67.06 L 35.84,65.68 L 36.18,65.33 L 36.53,65.33 L 36.88,64.98 L 37.39,64.81 L 38.26,64.12 L 38.78,63.95 L 39.82,63.08 L 40.34,62.91 L 40.85,62.39 L 41.03,62.39 L 42.06,61.52 L 42.24,61.52 L 43.45,60.31 L 43.62,60.31 L 44.66,59.28 L 44.83,59.28 L 46.91,57.20 L 46.91,57.03 L 48.98,54.78 L 48.98,54.61 L 50.02,53.39 L 50.37,52.70 L 50.71,52.36 L 50.89,52.36 L 51.06,52.53 L 50.89,52.88 L 50.89,45.09 Z"
+        android:fillColor="#FFFFFF"
+        android:trimPathEnd="0.0" />
+
+    <!-- STROKE 4 — 捺 right falling sweep: the accent, pressing out into the flare -->
+    <path
+        android:name="stroke_4"
+        android:pathData="M 56.42,47.34 L 56.59,47.17 L 56.42,46.82 L 56.77,46.30 L 57.11,46.82 L 57.11,47.17 L 57.29,47.34 L 57.29,47.69 L 57.46,47.86 L 57.46,48.21 L 57.63,48.38 L 57.81,49.24 L 58.15,49.76 L 58.15,50.11 L 58.50,50.63 L 58.50,50.97 L 59.02,51.84 L 59.02,52.18 L 59.54,53.05 L 59.54,53.39 L 59.88,53.74 L 60.05,54.09 L 60.05,54.43 L 60.40,54.78 L 61.44,56.85 L 61.78,57.20 L 61.78,57.37 L 62.13,57.72 L 62.13,57.89 L 62.48,58.24 L 62.48,58.41 L 62.82,58.76 L 63.17,59.45 L 64.55,61.01 L 64.55,61.18 L 64.90,61.35 L 64.90,61.52 L 66.11,62.74 L 66.11,62.91 L 66.28,62.91 L 68.88,65.33 L 69.05,65.33 L 70.09,66.19 L 70.43,66.37 L 70.78,66.37 L 71.12,65.68 L 71.12,65.33 L 71.30,64.98 L 72.16,63.95 L 72.16,63.77 L 73.03,62.91 L 73.20,62.91 L 74.06,62.22 L 74.41,62.04 L 74.93,62.04 L 75.45,61.70 L 75.45,61.35 L 75.10,61.01 L 74.76,61.01 L 71.64,59.45 L 71.30,59.10 L 70.78,58.93 L 70.43,58.58 L 69.91,58.41 L 69.57,58.06 L 69.39,58.06 L 69.05,57.72 L 68.36,57.37 L 66.97,56.16 L 66.80,56.16 L 66.11,55.47 L 65.94,55.47 L 64.72,54.26 L 64.55,54.26 L 62.48,52.18 L 62.48,52.01 L 61.09,50.63 L 61.09,50.45 L 60.57,49.94 L 60.57,49.76 L 59.88,49.07 L 59.88,48.90 L 59.36,48.38 L 59.19,47.86 L 58.50,46.99 L 58.32,46.48 L 57.98,46.13 L 57.46,45.09 L 56.42,45.09 Z"
+        android:fillColor="#FFFFFF"
+        android:trimPathEnd="0.0" />
+
+    <!-- STROKE 5 — 横 lower crossbar: the final mark that turns 木 into 本.
+         The upper edge climbs the notch where the 捺's trailing edge lands on
+         the bar, so this contour also carries that junction. -->
+    <path
+        android:name="stroke_5"
+        android:pathData="M 42.58,63.95 L 56.59,63.95 L 57.63,63.95 L 58.67,62.74 L 59.02,62.04 L 59.36,61.70 L 59.36,61.52 L 59.71,61.18 L 59.71,61.01 L 60.23,60.49 L 60.23,60.31 L 60.40,60.14 L 60.75,60.14 L 60.92,60.49 L 61.09,60.49 L 61.78,61.18 L 61.96,61.18 L 62.13,61.52 L 62.30,61.52 L 64.55,63.77 L 65.24,64.29 L 65.24,64.98 L 64.55,65.33 L 42.76,65.33 L 42.58,64.98 L 42.58,64.46 L 42.41,64.29 Z"
+        android:fillColor="#FFFFFF"
+        android:trimPathEnd="0.0" />
+
+    <!-- ==================== 飛白 — DRY BRUSH SKIPS ==================== -->
+    <!-- VectorDrawable cannot dash a stroke, so each broken streak is its own
+         path: a single contour, trimmed in sequence as the bristles split. -->
+
+    <path
+        android:name="dry_2a"
+        android:pathData="M 53.40,36.60 L 53.68,44.20"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.5"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_2b"
+        android:pathData="M 53.45,47.60 L 53.74,56.40"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.5"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_2c"
+        android:pathData="M 53.40,59.80 L 53.62,69.00"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.5"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_3a"
+        android:pathData="M 49.05,46.20 L 47.55,52.30"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.44"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_3b"
+        android:pathData="M 45.80,54.90 L 41.90,60.20"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.44"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_3c"
+        android:pathData="M 39.50,62.10 L 34.20,66.00"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.44"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_4a"
+        android:pathData="M 57.15,46.80 L 59.40,50.20"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.46"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_4b"
+        android:pathData="M 60.60,51.70 L 64.20,56.70"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.46"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <path
+        android:name="dry_4c"
+        android:pathData="M 66.00,58.20 L 71.00,63.40"
+        android:fillColor="#00000000"
+        android:strokeColor="#050508"
+        android:strokeWidth="0.46"
+        android:strokeAlpha="0.5"
+        android:strokeLineCap="round"
+        android:trimPathEnd="0.0" />
+
+    <!-- ==================== POOLED INK AT THE TERMINALS ==================== -->
+
+    <group
+        android:name="blot_a_group"
+        android:pivotX="70.60"
+        android:pivotY="42.20"
+        android:scaleX="0.25"
+        android:scaleY="0.25">
+        <path
+            android:name="blot_a"
+            android:pathData="M 68.00,42.20 A 2.60,2.60 0 1,0 73.20,42.20 A 2.60,2.60 0 1,0 68.00,42.20 Z"
+            android:fillAlpha="0.0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="70.60"
+                    android:centerY="42.20"
+                    android:gradientRadius="2.60">
+                    <item android:offset="0.0" android:color="#99FFFFFF" />
+                    <item android:offset="0.5" android:color="#4DFFFFFF" />
+                    <item android:offset="1.0" android:color="#00FFFFFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <group
+        android:name="blot_b_group"
+        android:pivotX="73.00"
+        android:pivotY="63.40"
+        android:scaleX="0.25"
+        android:scaleY="0.25">
+        <path
+            android:name="blot_b"
+            android:pathData="M 70.00,63.40 A 3.00,3.00 0 1,0 76.00,63.40 A 3.00,3.00 0 1,0 70.00,63.40 Z"
+            android:fillAlpha="0.0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="73.00"
+                    android:centerY="63.40"
+                    android:gradientRadius="3.00">
+                    <item android:offset="0.0" android:color="#99FFFFFF" />
+                    <item android:offset="0.5" android:color="#4DFFFFFF" />
+                    <item android:offset="1.0" android:color="#00FFFFFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <group
+        android:name="blot_c_group"
+        android:pivotX="53.60"
+        android:pivotY="73.90"
+        android:scaleX="0.25"
+        android:scaleY="0.25">
+        <path
+            android:name="blot_c"
+            android:pathData="M 51.40,73.90 A 2.20,2.20 0 1,0 55.80,73.90 A 2.20,2.20 0 1,0 51.40,73.90 Z"
+            android:fillAlpha="0.0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="53.60"
+                    android:centerY="73.90"
+                    android:gradientRadius="2.20">
+                    <item android:offset="0.0" android:color="#99FFFFFF" />
+                    <item android:offset="0.5" android:color="#4DFFFFFF" />
+                    <item android:offset="1.0" android:color="#00FFFFFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
 
 </vector>

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -60,13 +61,20 @@ fun ExpressiveFloatingBar(
     ) {
         Row(
             modifier = Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             FloatingBarItem(
-                label = "Anime • アニメ",
+                label = "Watch",
+                icon = Icons.Default.PlayCircle,
+                isSelected = selectedMenu == YomiruMenu.Watch,
+                onClick = { onMenuSelected(YomiruMenu.Watch) }
+            )
+
+            FloatingBarItem(
+                label = "Anime",
                 icon = Icons.Default.Tv,
-                isSelected = !isManga,
+                isSelected = selectedMenu == YomiruMenu.Anime,
                 onClick = { onMenuSelected(YomiruMenu.Anime) }
             )
 
@@ -83,7 +91,7 @@ fun ExpressiveFloatingBar(
                     }
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -92,9 +100,9 @@ fun ExpressiveFloatingBar(
                         tint = if (isLoggedIn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = if (isLoggedIn) "MY LIST" else "+ SYNC",
+                        text = if (isLoggedIn) "LIST" else "SYNC",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Black
                     )
@@ -102,7 +110,7 @@ fun ExpressiveFloatingBar(
             }
 
             FloatingBarItem(
-                label = "Manga • マンガ",
+                label = "Manga",
                 icon = Icons.AutoMirrored.Filled.MenuBook,
                 isSelected = isManga,
                 onClick = { onMenuSelected(YomiruMenu.Manga) }

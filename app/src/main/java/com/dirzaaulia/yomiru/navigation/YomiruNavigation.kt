@@ -22,6 +22,7 @@ import com.dirzaaulia.yomiru.screen.onboarding.OnboardingScreen
 import com.dirzaaulia.yomiru.screen.recommendation.RecommendationScreen
 import com.dirzaaulia.yomiru.screen.review.ReviewScreen
 import com.dirzaaulia.yomiru.screen.search.SearchScreen
+import com.dirzaaulia.yomiru.screen.watch.WatchPlayerScreen
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -98,6 +99,17 @@ fun YomiruNavigation() {
             }
             entry<Recommendation> { recommendation ->
                 RecommendationScreen(item = recommendation.mediaRecommendation)
+            }
+            entry<WatchPlayer> { wp ->
+                WatchPlayerScreen(
+                    anilistId = wp.anilistId,
+                    title = wp.title,
+                    initialVideoId = wp.initialVideoId,
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenDetail = {
+                        backStack.add(Detail(id = wp.anilistId.toString(), type = "ANIME"))
+                    },
+                )
             }
             entry<Developer> {
                 DeveloperScreen(backStack = backStack)

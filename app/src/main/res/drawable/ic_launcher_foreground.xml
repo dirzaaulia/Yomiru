@@ -6,38 +6,23 @@
     android:viewportHeight="108">
 
     <!--
-         Elegant, clean Shodō Calligraphy 「本」
-         Perfectly centered and strictly bounded within the 72dp safe zone
-         to prevent any cutoff on circular or squircle launcher masks.
+         Exact 1:1 Vector Representation of Yomiru 「本」 matching icon_512.png.
+         Centered precisely within the 72dp safe zone of the 108dp adaptive canvas.
     -->
 
-    <!-- STROKE 1: Top Bar -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.0" android:strokeLineCap="round" android:pathData="M 34,40 Q 54,38 74,40" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M 31,39 L 36,40" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:pathData="M 72,40 L 76,41" />
+    <!-- LEFT BRACKET 「 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 22.00,43.71 L 28.23,43.71 L 28.23,44.57 L 22.86,44.57 L 22.86,55.99 L 22.00,55.99 Z" />
 
-    <!-- STROKE 2: Vertical Spine -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="6.0" android:strokeLineCap="round" android:pathData="M 54,28 Q 53,50 54,75" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round" android:pathData="M 54,75 L 50,71" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M 52,26 L 55,28" />
+    <!-- RIGHT BRACKET 」 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 86.00,49.42 L 86.00,61.70 L 79.77,61.70 L 79.77,60.84 L 85.14,60.84 L 85.14,49.42 Z" />
 
-    <!-- STROKE 3: Left Sweep -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.0" android:strokeLineCap="round" android:pathData="M 54,42 Q 44,56 32,72" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.0" android:strokeLineCap="round" android:pathData="M 36,67 Q 31,71 28,74" />
-
-    <!-- STROKE 4: Right Sweep -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.0" android:strokeLineCap="round" android:pathData="M 54,42 Q 64,56 76,72" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.0" android:strokeLineCap="round" android:pathData="M 72,68 Q 76,72 80,74" />
-
-    <!-- STROKE 5: Lower Crossbar -->
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M 42,62 Q 54,60 66,62" />
-
-    <!-- INK SPLATTERS -->
-    <path android:fillColor="#FFFFFF" android:pathData="
-        M 30,33 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0
-        M 78,36 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0
-        M 26,73 m -1.0,0 a 1.0,1.0 0 1,1 2,0 a 1.0,1.0 0 1,1 -2,0
-        M 82,75 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0
-        M 48,78 m -1.5,0 a 1.5,1.5 0 1,1 3,0 a 1.5,1.5 0 1,1 -3,0" />
+    <!-- KANJI HON 本 (Exact Mincho serif form with authentic flares and terminals) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 51.06,32.81 L 50.89,33.16 L 50.89,43.36 L 50.71,43.54 L 32.90,43.54 L 32.90,43.88 L 33.07,44.05 L 33.07,44.57 L 33.59,44.92 L 47.60,44.92 L 47.77,45.09 L 47.25,46.13 L 47.25,46.48 L 46.74,47.51 L 46.74,47.86 L 46.22,48.72 L 46.22,49.07 L 44.49,52.53 L 44.14,52.88 L 43.28,54.61 L 42.24,55.99 L 42.06,56.51 L 41.55,57.03 L 41.55,57.20 L 40.68,58.24 L 40.68,58.41 L 39.30,59.97 L 39.30,60.14 L 38.43,61.01 L 38.43,61.18 L 34.63,64.98 L 34.45,64.98 L 33.76,65.68 L 33.59,65.68 L 33.07,66.19 L 32.90,66.19 L 32.55,66.54 L 32.55,66.71 L 32.90,67.06 L 33.07,67.06 L 35.84,65.68 L 36.18,65.33 L 36.53,65.33 L 36.88,64.98 L 37.39,64.81 L 38.26,64.12 L 38.78,63.95 L 39.82,63.08 L 40.34,62.91 L 40.85,62.39 L 41.03,62.39 L 42.06,61.52 L 42.24,61.52 L 43.45,60.31 L 43.62,60.31 L 44.66,59.28 L 44.83,59.28 L 46.91,57.20 L 46.91,57.03 L 48.98,54.78 L 48.98,54.61 L 50.02,53.39 L 50.37,52.70 L 50.71,52.36 L 50.89,52.36 L 51.06,52.53 L 50.89,52.88 L 50.89,63.95 L 50.71,64.12 L 50.54,63.95 L 42.58,63.95 L 42.41,64.29 L 42.58,64.46 L 42.58,64.98 L 42.76,65.33 L 50.71,65.33 L 50.89,65.50 L 50.89,74.67 L 51.06,75.02 L 52.62,75.02 L 52.79,74.84 L 53.83,74.84 L 54.52,74.50 L 55.04,74.50 L 56.08,73.98 L 56.42,73.63 L 56.42,65.68 L 56.77,65.33 L 64.55,65.33 L 65.24,64.98 L 65.24,64.29 L 64.72,63.77 L 64.55,63.77 L 62.30,61.52 L 62.13,61.52 L 61.96,61.18 L 61.78,61.18 L 61.09,60.49 L 60.92,60.49 L 60.75,60.14 L 60.40,60.14 L 60.23,60.31 L 60.23,60.49 L 59.71,61.01 L 59.71,61.18 L 59.36,61.52 L 59.36,61.70 L 59.02,62.04 L 58.67,62.74 L 57.63,63.95 L 56.59,63.95 L 56.42,63.77 L 56.42,47.34 L 56.59,47.17 L 56.42,46.82 L 56.77,46.30 L 57.11,46.82 L 57.11,47.17 L 57.29,47.34 L 57.29,47.69 L 57.46,47.86 L 57.46,48.21 L 57.63,48.38 L 57.81,49.24 L 58.15,49.76 L 58.15,50.11 L 58.50,50.63 L 58.50,50.97 L 59.02,51.84 L 59.02,52.18 L 59.54,53.05 L 59.54,53.39 L 59.88,53.74 L 60.05,54.09 L 60.05,54.43 L 60.40,54.78 L 61.44,56.85 L 61.78,57.20 L 61.78,57.37 L 62.13,57.72 L 62.13,57.89 L 62.48,58.24 L 62.48,58.41 L 62.82,58.76 L 63.17,59.45 L 64.55,61.01 L 64.55,61.18 L 64.90,61.35 L 64.90,61.52 L 66.11,62.74 L 66.11,62.91 L 66.28,62.91 L 68.88,65.33 L 69.05,65.33 L 70.09,66.19 L 70.43,66.37 L 70.78,66.37 L 71.12,65.68 L 71.12,65.33 L 71.30,64.98 L 72.16,63.95 L 72.16,63.77 L 73.03,62.91 L 73.20,62.91 L 74.06,62.22 L 74.41,62.04 L 74.93,62.04 L 75.45,61.70 L 75.45,61.35 L 75.10,61.01 L 74.76,61.01 L 71.64,59.45 L 71.30,59.10 L 70.78,58.93 L 70.43,58.58 L 69.91,58.41 L 69.57,58.06 L 69.39,58.06 L 69.05,57.72 L 68.36,57.37 L 66.97,56.16 L 66.80,56.16 L 66.11,55.47 L 65.94,55.47 L 64.72,54.26 L 64.55,54.26 L 62.48,52.18 L 62.48,52.01 L 61.09,50.63 L 61.09,50.45 L 60.57,49.94 L 60.57,49.76 L 59.88,49.07 L 59.88,48.90 L 59.36,48.38 L 59.19,47.86 L 58.50,46.99 L 58.32,46.48 L 57.98,46.13 L 57.46,45.09 L 57.63,44.92 L 74.06,44.92 L 74.24,44.75 L 74.58,44.75 L 74.93,44.40 L 74.93,44.23 L 73.20,42.50 L 73.03,42.50 L 71.82,41.29 L 71.64,41.29 L 69.74,39.56 L 69.22,39.38 L 69.22,39.56 L 68.70,40.08 L 68.36,40.77 L 67.84,41.29 L 67.84,41.46 L 67.32,41.98 L 67.32,42.15 L 66.28,43.54 L 56.77,43.54 L 56.42,43.19 L 56.42,35.41 L 56.94,34.89 L 57.29,34.89 L 57.63,34.71 L 58.32,34.02 L 58.32,33.68 L 58.15,33.50 L 57.29,33.50 L 57.11,33.33 L 56.08,33.33 L 55.90,33.16 L 54.17,33.16 L 54.00,32.98 L 52.27,32.98 L 52.10,32.81 Z" />
 
 </vector>

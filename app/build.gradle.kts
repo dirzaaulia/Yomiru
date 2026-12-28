@@ -37,6 +37,19 @@ android {
             name = "ANILIST_CLIENT_ID",
             value = getLocalProperty("ANILIST_CLIENT_ID", project) // No extra quotes needed here
         )
+
+        // Watch Backend & Ads / Billing config (defaults to official Google test IDs in debug)
+        buildConfigField("String", "YOMIRU_EDGE_URL", getLocalProperty("YOMIRU_EDGE_URL", project).ifEmpty { "\"https://edge.yomiru.dirzaaulia.com\"" })
+        buildConfigField("String", "YOMIRU_API_URL", getLocalProperty("YOMIRU_API_URL", project).ifEmpty { "\"https://api.yomiru.dirzaaulia.com\"" })
+        buildConfigField("String", "ADMOB_BANNER_ID", getLocalProperty("ADMOB_BANNER_ID", project))
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", getLocalProperty("ADMOB_INTERSTITIAL_ID", project))
+        buildConfigField("String", "ADMOB_NATIVE_ID", getLocalProperty("ADMOB_NATIVE_ID", project))
+        buildConfigField("String", "ADMOB_APP_OPEN_ID", getLocalProperty("ADMOB_APP_OPEN_ID", project))
+        buildConfigField("String", "REVENUECAT_API_KEY", getLocalProperty("REVENUECAT_API_KEY", project))
+
+        val admobAppId = getRawLocalProperty("ADMOB_APP_ID", project)
+            .ifBlank { "ca-app-pub-3940256099942544~3347511713" }
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     signingConfigs {
@@ -152,6 +165,30 @@ dependencies {
 
     //Material Components
     implementation(libs.material)
+
+    //Ads, Consent, Inline YouTube Player & RevenueCat (aligned with FootballClips)
+    implementation(libs.admob.nextgen)
+    implementation(libs.google.ump)
+    implementation(libs.android.youtube.player)
+    implementation(libs.revenuecat.sdk)
+}
+
+// Helper function to read raw unquoted property from environment or local.properties
+fun getRawLocalProperty(key: String, project: Project): String {
+    val envValue = System.getenv(key)
+    if (!envValue.isNullOrBlank()) {
+        return envValue.replace("\"", "")
+    }
+    val properties = Properties()
+    val localPropertiesFile = project.rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        properties.load(FileInputStream(localPropertiesFile))
+        val prop = properties.getProperty(key)
+        if (!prop.isNullOrBlank()) {
+            return prop.replace("\"", "")
+        }
+    }
+    return ""
 }
 
 // Helper function to read property from environment or local.properties

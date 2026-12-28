@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Yomiru</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050508;
+            --card-bg: #0B0C13;
+            --border-color: #1F2232;
+            --primary-color: #818CF8;
+            --text-main: #FAFAFA;
+            --text-muted: #9CA3AF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 32px 24px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(129, 140, 248, 0.1);
+            color: var(--primary-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(129, 140, 248, 0.2);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .effective-date {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        section {
+            margin-bottom: 28px;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 12px;
+        }
+
+        p, ul {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 12px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <span class="badge">Yomiru Application</span>
+            <h1>Privacy Policy</h1>
+            <p class="effective-date">Last Updated: March 30, 2025</p>
+        </header>
+
+        <section>
+            <h2>1. Introduction</h2>
+            <p>Welcome to <strong>Yomiru</strong>, an open-source Android application for tracking anime and manga, built by Dirza Aulia ("we", "us", or "our"). Yomiru connects to the <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> platform to allow users to view, track, search, and manage their anime and manga lists.</p>
+            <p>We respect your privacy and are committed to protecting it. This Privacy Policy outlines our practices regarding data collection, usage, and disclosure when you use the Yomiru Android application.</p>
+        </section>
+
+        <section>
+            <h2>2. Information Collection and Use</h2>
+            <p><strong>Yomiru does not operate any private backend servers to collect, store, or sell your personal data.</strong></p>
+            <p>When you use Yomiru, data is processed in the following manner:</p>
+            <ul>
+                <li><strong>AniList Account Data:</strong> If you choose to log in with your AniList account, authentication is performed directly with AniList via OAuth implicit grant protocol. Your account credentials (username, email, password) are never seen or stored by Yomiru.</li>
+                <li><strong>Access Tokens:</strong> Upon authentication, an OAuth access token is issued directly by AniList to your device. This token is stored locally on your device in secure storage (Android DataStore) and is used exclusively to make authorized GraphQL API calls to AniList on your behalf.</li>
+                <li><strong>Media & List Data:</strong> Your anime/manga lists, progress, ratings, and reviews are queried and updated directly with AniList.co servers.</li>
+                <li><strong>Local Application Settings:</strong> Your UI preferences (such as dark mode, grid view settings, and search filters) are stored locally on your device.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>3. Application Permissions</h2>
+            <p>Yomiru requests only the minimal permissions necessary to function properly:</p>
+            <ul>
+                <li><strong>Internet Access (<code>android.permission.INTERNET</code>):</strong> Required to communicate with the AniList GraphQL API and load anime/manga cover images, characters, and media details.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>4. Third-Party Services</h2>
+            <p>Yomiru integrates with third-party services that have their own independent privacy policies:</p>
+            <ul>
+                <li><strong>AniList API:</strong> All user tracking data, media information, and user account profiles are stored and managed by AniList. Please refer to the <a href="https://anilist.co/terms" target="_blank" rel="noopener">AniList Privacy Policy & Terms</a> for details on how AniList processes your data.</li>
+                <li><strong>Coil (Image Caching Library):</strong> Used to fetch and cache cover images locally on your device for performance and offline viewing. No personal tracking is conducted through image loading.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>5. Data Retention and Security</h2>
+            <p>Because Yomiru does not collect or store your personal data on external servers, all session tokens and user settings remain strictly on your local device. You can erase all locally stored data at any time by clearing the application's data in Android Settings or logging out from within the Yomiru app.</p>
+        </section>
+
+        <section>
+            <h2>6. Children's Privacy</h2>
+            <p>Yomiru does not knowingly collect or solicit any personal information from children under the age of 13. If you believe a child has provided personal information to AniList or through the app, please refer to AniList's terms or contact us to assist in removing any local data.</p>
+        </section>
+
+        <section>
+            <h2>7. Changes to This Privacy Policy</h2>
+            <p>We may update our Privacy Policy periodically. Any changes will be posted on this page with an updated "Last Updated" date. You are advised to review this policy periodically for any updates.</p>
+        </section>
+
+        <section>
+            <h2>8. Contact Us</h2>
+            <p>If you have any questions or concerns regarding this Privacy Policy or Yomiru, please contact us:</p>
+            <ul>
+                <li><strong>Email:</strong> <a href="mailto:dirzaaulia11@gmail.com">dirzaaulia11@gmail.com</a></li>
+                <li><strong>Developer Website:</strong> <a href="https://dirzaaulia.com" target="_blank" rel="noopener">https://dirzaaulia.com</a></li>
+            </ul>
+        </section>
+
+        <footer>
+            &copy; 2025 Yomiru by Dirza Aulia. All rights reserved.
+        </footer>
+    </div>
+</body>
+</html>

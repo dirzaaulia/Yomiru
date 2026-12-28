@@ -72,6 +72,8 @@ import com.dirzaaulia.yomiru.navigation.Developer
 import com.dirzaaulia.yomiru.navigation.Review
 import com.dirzaaulia.yomiru.navigation.Search
 import com.dirzaaulia.yomiru.navigation.SearchType
+import com.dirzaaulia.yomiru.navigation.WatchPlayer
+import com.dirzaaulia.yomiru.screen.watch.WatchScreen
 import com.dirzaaulia.yomiru.screen.component.ItemRecommendation
 import com.dirzaaulia.yomiru.screen.component.ItemReview
 import com.dirzaaulia.yomiru.ui.common.ErrorSection
@@ -134,6 +136,22 @@ fun HomeScreen(
             )
         }
     ) { paddingValues ->
+        if (selectedMenu == YomiruMenu.Watch) {
+            WatchScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                onAnimeWatchClick = { item ->
+                    backStack.add(
+                        WatchPlayer(
+                            anilistId = item.anilistId,
+                            title = item.displayTitle,
+                        ),
+                    )
+                },
+            )
+            return@Scaffold
+        }
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter

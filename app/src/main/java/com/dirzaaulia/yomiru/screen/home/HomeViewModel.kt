@@ -24,8 +24,9 @@ enum class YomiruMenu(
     val title: String
 ) {
     Default(-1, "Default"),
-    Anime(0, "Anime"),
-    Manga(1, "Manga")
+    Watch(0, "Watch"),
+    Anime(1, "Anime"),
+    Manga(2, "Manga")
 }
 
 class HomeViewModel(
@@ -33,7 +34,7 @@ class HomeViewModel(
     private val dataStore: DataStoreRepository
 ) : ViewModel() {
 
-    private val _selectedMenu: MutableStateFlow<YomiruMenu> = MutableStateFlow(YomiruMenu.Anime)
+    private val _selectedMenu: MutableStateFlow<YomiruMenu> = MutableStateFlow(YomiruMenu.Watch)
     val selectedMenu = _selectedMenu.asStateFlow()
 
     // Anime States

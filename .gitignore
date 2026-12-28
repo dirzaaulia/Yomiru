@@ -29,3 +29,12 @@ yomiru-*.json
 app/release/
 *.aab
 
+
+.firebase/
+.cloudflare/
+web/node_modules/
+web/out/
+web/.next/
+backend/.env
+backend/bin/
+backend/*.exe

@@ -37,4 +37,11 @@ data class Review(val mediaReview: MediaReview): NavKey
 data class Recommendation(val mediaRecommendation: MediaRecommendation): NavKey
 
 @Serializable
+data class WatchPlayer(
+    val anilistId: Int,
+    val title: String,
+    val initialVideoId: String? = null,
+) : NavKey
+
+@Serializable
 object Developer: NavKey

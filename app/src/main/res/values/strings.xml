@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">Yomiru</string>
+    <string name="app_tagline">Watch Free Official Anime • Track AniList</string>
+    <string name="pro_tier_name">Yomiru Pro</string>
+    <string name="watch_tab_label">Watch • 観る</string>
     <string name="title_activity_auth_callback">AuthCallbackActivity</string>
 </resources>

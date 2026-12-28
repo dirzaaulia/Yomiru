@@ -25,6 +25,10 @@ browser = "1.9.0"
 datastore = "1.2.0"
 splashscreen = "1.2.0"
 material = "1.12.0"
+admob-nextgen = "1.5.0"
+google-ump = "4.0.0"
+android-youtube-player = "13.1.0"
+revenuecat = "10.26.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -105,6 +109,12 @@ androidx-splashscreen = { group = "androidx.core", name = "core-splashscreen", v
 
 #Material Components
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+
+# Ads, Consent, YouTube Player & Billing (aligned with FootballClips)
+admob-nextgen = { module = "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk", version.ref = "admob-nextgen" }
+google-ump = { module = "com.google.android.ump:user-messaging-platform", version.ref = "google-ump" }
+android-youtube-player = { module = "com.pierfrancescosoffritti.androidyoutubeplayer:core", version.ref = "android-youtube-player" }
+revenuecat-sdk = { module = "com.revenuecat.purchases:purchases", version.ref = "revenuecat" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

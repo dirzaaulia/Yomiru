@@ -1,0 +1,18 @@
+[Unit]
+Description=Yomiru Anime YouTube Pipeline Daemon
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/yomiru-backend
+EnvironmentFile=/opt/yomiru-backend/.env
+ExecStart=/opt/yomiru-backend/yomiru-daemon
+Restart=always
+RestartSec=5
+MemoryMax=256M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

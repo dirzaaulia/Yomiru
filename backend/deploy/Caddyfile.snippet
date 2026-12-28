@@ -1,0 +1,16 @@
+# Caddy snippet for shared Oracle Always Free ARM64 VM
+# Add to /etc/caddy/Caddyfile after pointing DNS A records to the VM IP.
+
+edge.yomiru.dirzaaulia.com {
+    reverse_proxy 127.0.0.1:3002 {
+        header_up -Authorization
+    }
+    header {
+        Access-Control-Allow-Origin "*"
+        Cache-Control "public, max-age=60"
+    }
+}
+
+api.yomiru.dirzaaulia.com {
+    reverse_proxy 127.0.0.1:8096
+}
