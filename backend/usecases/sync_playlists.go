@@ -42,8 +42,18 @@ func (uc *SyncPlaylistsUseCase) syncChannel(ctx context.Context, ch domain.Offic
 	}
 	_ = uc.repo.RecordQuota(ctx, "default_units", 1)
 
+	alreadyMatched := make(map[string]bool)
+	if matched, err := uc.repo.ListMatchedPlaylists(ctx, ch.ChannelID); err == nil {
+		for _, m := range matched {
+			alreadyMatched[m.PlaylistID] = true
+		}
+	}
+
 	now := time.Now().UTC()
 	for _, pl := range playlists {
+		if alreadyMatched[pl.PlaylistID] {
+			continue
+		}
 		pl.AudioLang = ch.DefaultAudioLang
 		pl.SubLangs = ch.DefaultSubLangs
 		pl.LastSyncedAt = &now
@@ -83,6 +93,43 @@ func (uc *SyncPlaylistsUseCase) syncChannel(ctx context.Context, ch domain.Offic
 		_ = uc.repo.UpsertPlaylist(ctx, pl)
 	}
 	return uc.repo.MarkChannelPlaylistsChecked(ctx, ch.ChannelID, now)
+}
+
+// MatchUnmatchedFromDB retries AniList matching on playlists already stored in PostgreSQL (0 YouTube quota).
+func (uc *SyncPlaylistsUseCase) MatchUnmatchedFromDB(ctx context.Context, limit int) (int, error) {
+	playlists, err := uc.repo.ListUnmatchedPlaylists(ctx, limit)
+	if err != nil {
+		return 0, err
+	}
+	matchedCount := 0
+	now := time.Now().UTC()
+	for _, pl := range playlists {
+		pl.LastSyncedAt = &now
+		if reject, _ := domain.ShouldRejectPlaylist(pl.Title); reject {
+			pl.IsIgnored = true
+			_ = uc.repo.UpsertPlaylist(ctx, pl)
+			continue
+		}
+		series, conf, source := uc.matchPlaylist(ctx, pl)
+		if series != nil {
+			id := series.AniListID
+			pl.AniListID = &id
+			pl.MatchConfidence = conf
+			pl.MatchSource = source
+			_ = uc.repo.UpsertAnimeSeries(ctx, *series)
+			_ = uc.repo.UpsertPlaylist(ctx, pl)
+			matchedCount++
+			_ = uc.repo.LogEvent(ctx, domain.IngestionEvent{
+				Subsystem: "PLAYLIST",
+				Level:     "INFO",
+				Action:    "[LINKED]",
+				ChannelID: pl.ChannelID,
+				AniListID: series.AniListID,
+				Message:   fmt.Sprintf("Matched playlist %q via %s (%.2f)", pl.Title, source, conf),
+			})
+		}
+	}
+	return matchedCount, nil
 }
 
 func (uc *SyncPlaylistsUseCase) matchPlaylist(ctx context.Context, pl domain.ChannelPlaylist) (*domain.AnimeSeries, float64, string) {

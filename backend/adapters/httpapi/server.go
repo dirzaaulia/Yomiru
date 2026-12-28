@@ -154,7 +154,7 @@ func (s *Server) handleDiscover(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) handleChannels(w http.ResponseWriter, r *http.Request) {
-	channels, err := s.repo.ListActiveChannels(r.Context())
+	channels, err := s.repo.GetChannelStatsAdmin(r.Context())
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "channels lookup failed"})
 		return
@@ -170,12 +170,22 @@ func (s *Server) handleVideos(w http.ResponseWriter, r *http.Request) {
 	if limit <= 0 || limit > 200 {
 		limit = 100
 	}
-	videos, err := s.repo.ListVideosAdmin(r.Context(), statusFilter, channelID, query, limit)
+	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
+	if offset < 0 {
+		offset = 0
+	}
+	videos, total, err := s.repo.ListVideosAdmin(r.Context(), statusFilter, channelID, query, limit, offset)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "videos lookup failed"})
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"videos": videos, "count": len(videos)})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"videos": videos,
+		"count":  len(videos),
+		"total":  total,
+		"offset": offset,
+		"limit":  limit,
+	})
 }
 
 func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {

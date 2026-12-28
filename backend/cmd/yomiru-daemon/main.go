@@ -46,8 +46,11 @@ func main() {
 	autoDiscover := usecases.NewAutoDiscoverChannelsUseCase(repo, yt, yt, 150, 8)
 
 	runFullCycle := func(c context.Context) error {
-		if err := syncPlaylists.Run(c); err != nil {
-			return err
+		matched, err := syncPlaylists.MatchUnmatchedFromDB(c, 250)
+		if err != nil {
+			log.Printf("[PLAYLIST][WARN] db rematch err=%v", err)
+		} else if matched > 0 {
+			log.Printf("[PLAYLIST] rematched %d existing playlists from DB", matched)
 		}
 		if err := ingestUploads.SyncMatchedPlaylists(c); err != nil {
 			return err
@@ -60,8 +63,20 @@ func main() {
 
 	// Background tickers
 	go runTicker(ctx, 10*time.Minute, func(c context.Context) { _ = ingestUploads.ScanRSS(c) })
-	go runTicker(ctx, 6*time.Hour, func(c context.Context) { _ = runFullCycle(c) })
-	go runTicker(ctx, 24*time.Hour, func(c context.Context) { _ = autoDiscover.Run(c, time.Now().UTC().YearDay()) })
+	go runTicker(ctx, 6*time.Hour, func(c context.Context) {
+		_ = syncPlaylists.Run(c)
+		_ = runFullCycle(c)
+	})
+	go func() {
+		// Run an initial discovery check 15s after startup instead of waiting a full 24h.
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(15 * time.Second):
+			_ = autoDiscover.Run(ctx, time.Now().UTC().YearDay())
+		}
+		runTicker(ctx, 24*time.Hour, func(c context.Context) { _ = autoDiscover.Run(c, time.Now().UTC().YearDay()) })
+	}()
 	go runTicker(ctx, 1*time.Hour, func(c context.Context) {
 		_ = validateVideos.Run(c, 150)
 		_ = dispatchAlerts.Run(c)

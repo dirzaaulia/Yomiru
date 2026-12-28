@@ -1,5 +1,5 @@
 import seedData from "@/data/verified_channels.json";
-import type { ChannelRow, EventRow, SeedChannel, TelemetrySnapshot, VideoRow } from "./types";
+import type { ChannelRow, EventRow, SeedChannel, TelemetrySnapshot, VideoRow, VideosPageResponse } from "./types";
 
 export const DEFAULT_API_BASE = "https://api.yomiru.dirzaaulia.com";
 export const TAILSCALE_API_BASE = "http://100.82.171.21:8096";
@@ -48,16 +48,27 @@ export async function fetchChannels(baseUrl: string): Promise<ChannelRow[]> {
 export async function fetchVideos(
   baseUrl: string,
   status: string,
+  channelId: string,
   query: string,
-): Promise<VideoRow[]> {
+  limit = 100,
+  offset = 0,
+): Promise<VideosPageResponse> {
   const params = new URLSearchParams();
   if (status && status !== "ALL") params.set("status", status);
+  if (channelId && channelId !== "ALL") params.set("channel", channelId);
   if (query.trim()) params.set("q", query.trim());
-  params.set("limit", "200");
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
   const res = await fetch(`${baseUrl}/v1/admin/videos?${params.toString()}`);
   if (!res.ok) throw new Error(`Videos HTTP ${res.status}`);
   const data = await res.json();
-  return data.videos ?? [];
+  return {
+    videos: data.videos ?? [],
+    count: data.count ?? 0,
+    total: data.total ?? (data.videos?.length ?? 0),
+    offset: data.offset ?? offset,
+    limit: data.limit ?? limit,
+  };
 }
 
 export async function fetchEvents(baseUrl: string): Promise<EventRow[]> {

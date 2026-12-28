@@ -73,6 +73,7 @@ import com.dirzaaulia.yomiru.navigation.Review
 import com.dirzaaulia.yomiru.navigation.Search
 import com.dirzaaulia.yomiru.navigation.SearchType
 import com.dirzaaulia.yomiru.navigation.WatchPlayer
+import com.dirzaaulia.yomiru.screen.watch.AccountActionPill
 import com.dirzaaulia.yomiru.screen.watch.WatchScreen
 import com.dirzaaulia.yomiru.screen.component.ItemRecommendation
 import com.dirzaaulia.yomiru.screen.component.ItemReview
@@ -109,30 +110,30 @@ fun HomeScreen(
     val isCompactHeight = !windowSizeClass.isHeightAtLeastBreakpoint(HEIGHT_DP_MEDIUM_LOWER_BOUND)
     val isHorizontalLayout = isWideWidth || isCompactHeight || isTabletop
 
+    val token by viewModel.accessToken.collectAsStateWithLifecycle()
+    val isLoggedIn = token.isNotBlank()
+    val onMyListClick: () -> Unit = {
+        backStack.add(com.dirzaaulia.yomiru.navigation.List)
+    }
+    val onSyncClick: () -> Unit = {
+        val authUrl = "https://anilist.co/api/v2/oauth/authorize".toUri().buildUpon()
+            .appendQueryParameter("client_id", BuildConfig.ANILIST_CLIENT_ID.replace("\"", ""))
+            .appendQueryParameter("response_type", "token")
+            .build()
+        val customTabsIntent = CustomTabsIntent.Builder().build()
+        customTabsIntent.launchUrl(context, authUrl)
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButtonPosition = FabPosition.Center,
         floatingActionButton = {
-            val token by viewModel.accessToken.collectAsStateWithLifecycle()
             ExpressiveFloatingBar(
                 selectedMenu = selectedMenu,
-                isLoggedIn = token.isNotBlank(),
                 onMenuSelected = { menu ->
                     viewModel.setSelectedMenu(menu)
                     viewModel.getData()
                 },
-                onMyListClick = {
-                    backStack.add(com.dirzaaulia.yomiru.navigation.List)
-                },
-                onSyncClick = {
-                    val authUrl = "https://anilist.co/api/v2/oauth/authorize".toUri().buildUpon()
-                        .appendQueryParameter("client_id", BuildConfig.ANILIST_CLIENT_ID.replace("\"", ""))
-                        .appendQueryParameter("response_type", "token")
-                        .build()
-
-                    val customTabsIntent = CustomTabsIntent.Builder().build()
-                    customTabsIntent.launchUrl(context, authUrl)
-                }
             )
         }
     ) { paddingValues ->
@@ -141,6 +142,17 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
+                isLoggedIn = isLoggedIn,
+                onSearchClick = {
+                    backStack.add(
+                        Search(
+                            searchType = SearchType.SEARCH_ANIME,
+                            type = "Anime",
+                        ),
+                    )
+                },
+                onMyListClick = onMyListClick,
+                onSyncClick = onSyncClick,
                 onAnimeWatchClick = { item ->
                     backStack.add(
                         WatchPlayer(
@@ -165,6 +177,7 @@ fun HomeScreen(
             ) {
                 // Top Search Bar
                 TopHeaderSection(
+                    isLoggedIn = isLoggedIn,
                     onSearchTap = {
                         val searchType = if (selectedMenu.title.equals("anime", true))
                             SearchType.SEARCH_ANIME else SearchType.SEARCH_MANGA
@@ -177,7 +190,10 @@ fun HomeScreen(
                     },
                     onDevClick = {
                         backStack.add(Developer)
-                    }
+                    },
+                    onAccountClick = {
+                        if (isLoggedIn) onMyListClick() else onSyncClick()
+                    },
                 )
 
                 // Navigation Animation Transition Container
@@ -307,19 +323,26 @@ fun HomeScreen(
 
 @Composable
 fun TopHeaderSection(
+    isLoggedIn: Boolean,
     onSearchTap: () -> Unit,
-    onDevClick: () -> Unit
+    onDevClick: () -> Unit,
+    onAccountClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SearchBarHome(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.weight(1f),
             onSearchTap = onSearchTap,
-            onDevClick = onDevClick
+            onDevClick = onDevClick,
+        )
+        AccountActionPill(
+            isLoggedIn = isLoggedIn,
+            onClick = onAccountClick,
         )
     }
 }

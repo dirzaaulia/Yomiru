@@ -28,6 +28,7 @@ type Tab = "videos" | "channels" | "events";
 const CATEGORIES = ["ALL", "ANIME", "DONGHUA", "STUDIO", "FRANCHISE"];
 const STATUSES = ["ALL", "AVAILABLE", "LIMITED_TIME", "EXPIRING_SOON", "PRIVATE", "DELETED"];
 const COUNTRIES = ["ALL", "ID", "US", "JP", "IN", "TH", "VN", "MY", "PH", "TW", "GB", "DE", "FR", "BR", "MX", "SA"];
+const PAGE_SIZE = 100;
 
 export default function TelemetryPage() {
   const [apiBase, setApiBase] = useState(DEFAULT_API_BASE);
@@ -35,17 +36,20 @@ export default function TelemetryPage() {
   const [mode, setMode] = useState<"CONNECTING" | "LIVE" | "FALLBACK">("CONNECTING");
   const [tab, setTab] = useState<Tab>("videos");
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
 
   const [snapshot, setSnapshot] = useState<TelemetrySnapshot | null>(null);
   const [channels, setChannels] = useState<ChannelRow[]>(() => loadSeedChannels());
   const [videos, setVideos] = useState<VideoRow[]>([]);
+  const [videosTotal, setVideosTotal] = useState(0);
   const [events, setEvents] = useState<EventRow[]>([]);
 
   const [channelQuery, setChannelQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
   const [videoQuery, setVideoQuery] = useState("");
+  const [videoChannelFilter, setVideoChannelFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [countryFilter, setCountryFilter] = useState("ALL");
 
@@ -57,15 +61,16 @@ export default function TelemetryPage() {
       setApiBase(detected.baseUrl);
       setViaTailscale(detected.viaTailscale);
 
-      const [snap, chs, vids, evs] = await Promise.all([
+      const [snap, chs, vidsPage, evs] = await Promise.all([
         fetchTelemetry(detected.baseUrl),
         fetchChannels(detected.baseUrl),
-        fetchVideos(detected.baseUrl, statusFilter, videoQuery),
+        fetchVideos(detected.baseUrl, statusFilter, videoChannelFilter, videoQuery, PAGE_SIZE, 0),
         fetchEvents(detected.baseUrl),
       ]);
       setSnapshot(snap);
       setChannels(chs);
-      setVideos(vids);
+      setVideos(vidsPage.videos);
+      setVideosTotal(vidsPage.total);
       setEvents(evs);
       setMode("LIVE");
       setLastUpdated(new Date().toLocaleTimeString());
@@ -75,9 +80,25 @@ export default function TelemetryPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, videoQuery]);
+  }, [statusFilter, videoChannelFilter, videoQuery]);
 
-  // Zero-click auto-connect on mount + 60s auto-refresh (matching FootballClips /telemetry)
+  const loadMoreVideos = useCallback(async () => {
+    if (loadingMore || videos.length >= videosTotal) return;
+    setLoadingMore(true);
+    try {
+      const page = await fetchVideos(apiBase, statusFilter, videoChannelFilter, videoQuery, PAGE_SIZE, videos.length);
+      setVideos((prev) => {
+        const seen = new Set(prev.map((v) => v.video_id));
+        return [...prev, ...page.videos.filter((v) => !seen.has(v.video_id))];
+      });
+      setVideosTotal(page.total);
+    } catch (err) {
+      setNotice(`Failed to load more videos: ${err instanceof Error ? err.message : "error"}`);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [apiBase, loadingMore, statusFilter, videoChannelFilter, videoQuery, videos.length, videosTotal]);
+
   useEffect(() => {
     void refreshLive();
     const timer = setInterval(() => void refreshLive(), 60_000);
@@ -114,6 +135,10 @@ export default function TelemetryPage() {
   }, [videos, countryFilter]);
 
   const activeCount = snapshot?.active_channels ?? channels.length;
+  const activeVideoChannels = useMemo(
+    () => channels.filter((c) => (c.VideoCount ?? 0) > 0).length,
+    [channels],
+  );
   const quotaDefault = snapshot?.quota_today?.default_units ?? 0;
   const quotaSearch = snapshot?.quota_today?.search_calls ?? 0;
 
@@ -180,15 +205,23 @@ export default function TelemetryPage() {
 
       {/* KPI Row */}
       <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard label="Verified Channels" value={String(activeCount)} sub="Official UC IDs" />
-        <KpiCard label="Playable Videos" value={String(snapshot?.playable_videos ?? 0)} sub="Full EP / Movies / Arcs" />
+        <KpiCard
+          label="Verified Channels"
+          value={String(activeCount)}
+          sub={`${activeVideoChannels} with videos`}
+        />
+        <KpiCard
+          label="Playable Videos"
+          value={String(snapshot?.playable_videos ?? 0)}
+          sub={`${snapshot?.matched_playlists ?? 0} matched playlists`}
+        />
         <KpiCard label="Expiring ≤ 72h" value={String(snapshot?.expiring_soon ?? 0)} sub="Limited-time queue" />
         <KpiCard label="Quota Today" value={`${quotaDefault} u`} sub={`${quotaSearch} search calls`} />
       </section>
 
       {/* Tabs */}
       <section className="mt-6 flex flex-wrap gap-2">
-        <TabButton active={tab === "videos"} onClick={() => setTab("videos")} icon={<Film className="h-3.5 w-3.5" />} label={`Anime Videos (${snapshot?.playable_videos ?? filteredVideos.length})`} />
+        <TabButton active={tab === "videos"} onClick={() => setTab("videos")} icon={<Film className="h-3.5 w-3.5" />} label={`Anime Videos (${videosTotal || snapshot?.playable_videos || 0})`} />
         <TabButton active={tab === "channels"} onClick={() => setTab("channels")} icon={<Tv className="h-3.5 w-3.5" />} label={`Channels (${filteredChannels.length})`} />
         <TabButton active={tab === "events"} onClick={() => setTab("events")} icon={<Activity className="h-3.5 w-3.5" />} label={`Logs (${events.length})`} />
       </section>
@@ -207,6 +240,18 @@ export default function TelemetryPage() {
               />
             </div>
             <select
+              value={videoChannelFilter}
+              onChange={(e) => setVideoChannelFilter(e.target.value)}
+              className="border border-[#1e2130] bg-[#0b0c13] px-3 py-2 text-xs outline-none"
+            >
+              <option value="ALL">Channel: ALL</option>
+              {channels.map((ch) => (
+                <option key={ch.ChannelID} value={ch.ChannelID}>
+                  {ch.Name} ({ch.VideoCount ?? 0})
+                </option>
+              ))}
+            </select>
+            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="border border-[#1e2130] bg-[#0b0c13] px-3 py-2 text-xs outline-none"
@@ -224,6 +269,12 @@ export default function TelemetryPage() {
                 <option key={c} value={c}>Country: {c}</option>
               ))}
             </select>
+          </div>
+
+          <div className="mb-2 text-xs text-[#9aa0b4]">
+            Showing <span className="font-bold text-white">{filteredVideos.length}</span> of{" "}
+            <span className="font-bold text-white">{videosTotal}</span> videos
+            {videos.length < videosTotal ? " (click Load More below)" : ""}
           </div>
 
           {filteredVideos.length === 0 ? (
@@ -264,6 +315,18 @@ export default function TelemetryPage() {
               </table>
             </div>
           )}
+
+          {videos.length < videosTotal && (
+            <div className="mt-4 flex justify-center">
+              <button
+                onClick={() => void loadMoreVideos()}
+                disabled={loadingMore}
+                className="cut-card bg-white px-6 py-2.5 text-xs font-bold text-black hover:bg-neutral-200 disabled:opacity-60"
+              >
+                {loadingMore ? "Loading..." : `Load More (${videosTotal - videos.length} remaining)`}
+              </button>
+            </div>
+          )}
         </section>
       )}
 
@@ -302,7 +365,8 @@ export default function TelemetryPage() {
                   <th className="px-4 py-3 font-semibold">Channel</th>
                   <th className="px-4 py-3 font-semibold">Category</th>
                   <th className="px-4 py-3 font-semibold">Region</th>
-                  <th className="px-4 py-3 font-semibold">Sub Langs</th>
+                  <th className="px-4 py-3 font-semibold">Videos</th>
+                  <th className="px-4 py-3 font-semibold">Matched / PL</th>
                   <th className="px-4 py-3 font-semibold">Channel ID</th>
                 </tr>
               </thead>
@@ -319,8 +383,11 @@ export default function TelemetryPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-[#d6dbeb]">{ch.RegionGroup}</td>
-                    <td className="px-4 py-3 uppercase text-[#9aa0b4]">
-                      {(ch.DefaultSubLangs ?? []).join(", ")}
+                    <td className="px-4 py-3 font-mono font-bold text-white">
+                      {ch.VideoCount ?? 0}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-[#9aa0b4]">
+                      {ch.MatchedPlaylistCount ?? 0} / {ch.TotalPlaylistCount ?? 0}
                     </td>
                     <td className="px-4 py-3 font-mono">
                       <a

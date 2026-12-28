@@ -18,8 +18,19 @@ export interface ChannelRow {
   DefaultSubLangs: string[];
   Priority: number;
   Category?: string;
+  VideoCount?: number;
+  MatchedPlaylistCount?: number;
+  TotalPlaylistCount?: number;
   LastRSSCheckedAt?: string | null;
   LastPlaylistCheckedAt?: string | null;
+}
+
+export interface VideosPageResponse {
+  videos: VideoRow[];
+  count: number;
+  total: number;
+  offset: number;
+  limit: number;
 }
 
 export interface VideoRow {

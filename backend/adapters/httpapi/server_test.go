@@ -49,11 +49,17 @@ func (stubRepo) LogEvent(context.Context, domain.IngestionEvent) error          
 func (stubRepo) GetTelemetrySnapshot(context.Context) (ports.TelemetrySnapshot, error) {
 	return ports.TelemetrySnapshot{ActiveChannels: 5}, nil
 }
-func (stubRepo) ListVideosAdmin(context.Context, string, string, string, int) ([]ports.AdminVideoRow, error) {
-	return []ports.AdminVideoRow{{VideoID: "vid1", Title: "Episode 1", AvailabilityStatus: "AVAILABLE"}}, nil
+func (stubRepo) ListVideosAdmin(context.Context, string, string, string, int, int) ([]ports.AdminVideoRow, int, error) {
+	return []ports.AdminVideoRow{{VideoID: "vid1", Title: "Episode 1", AvailabilityStatus: "AVAILABLE"}}, 1, nil
 }
 func (stubRepo) ListRecentEvents(context.Context, int) ([]ports.AdminEventRow, error) {
 	return []ports.AdminEventRow{{ID: 1, Subsystem: "DISCOVER", Action: "[AUTO_PROMOTED]", Message: "ok"}}, nil
+}
+func (stubRepo) GetChannelStatsAdmin(context.Context) ([]ports.AdminChannelRow, error) {
+	return []ports.AdminChannelRow{{ChannelID: "UC1", Name: "Muse Asia", VideoCount: 10, MatchedPlaylistCount: 2, TotalPlaylistCount: 50}}, nil
+}
+func (stubRepo) ListUnmatchedPlaylists(context.Context, int) ([]domain.ChannelPlaylist, error) {
+	return nil, nil
 }
 func (stubRepo) GetCatalogForCountry(context.Context, string, string, int, int) ([]ports.CatalogRow, error) {
 	return []ports.CatalogRow{{AniListID: 154587, TitleRomaji: "Sousou no Frieren", AvailableEpisodes: 12, HasEmbeddable: true}}, nil

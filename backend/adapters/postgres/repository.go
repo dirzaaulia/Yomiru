@@ -371,10 +371,24 @@ func (r *Repository) GetTelemetrySnapshot(ctx context.Context) (ports.TelemetryS
 	return snap, nil
 }
 
-func (r *Repository) ListVideosAdmin(ctx context.Context, statusFilter, channelID, query string, limit int) ([]ports.AdminVideoRow, error) {
+func (r *Repository) ListVideosAdmin(ctx context.Context, statusFilter, channelID, query string, limit, offset int) ([]ports.AdminVideoRow, int, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 100
 	}
+	if offset < 0 {
+		offset = 0
+	}
+	var total int
+	_ = r.pool.QueryRow(ctx, `
+		SELECT COUNT(*)
+		FROM public.anime_videos v
+		JOIN public.anime_series s ON s.anilist_id = v.anilist_id
+		WHERE ($1 = '' OR v.availability_status = $1)
+		  AND ($2 = '' OR v.channel_id = $2)
+		  AND ($3 = '' OR v.title ILIKE '%' || $3 || '%' OR s.title_romaji ILIKE '%' || $3 || '%' OR COALESCE(s.title_english,'') ILIKE '%' || $3 || '%')`,
+		statusFilter, channelID, query,
+	).Scan(&total)
+
 	rows, err := r.pool.Query(ctx, `
 		SELECT v.video_id, v.channel_id, c.name, v.anilist_id,
 		       COALESCE(NULLIF(s.title_english,''), s.title_romaji),
@@ -389,11 +403,11 @@ func (r *Repository) ListVideosAdmin(ctx context.Context, statusFilter, channelI
 		  AND ($2 = '' OR v.channel_id = $2)
 		  AND ($3 = '' OR v.title ILIKE '%' || $3 || '%' OR s.title_romaji ILIKE '%' || $3 || '%' OR COALESCE(s.title_english,'') ILIKE '%' || $3 || '%')
 		ORDER BY v.published_at DESC
-		LIMIT $4`,
-		statusFilter, channelID, query, limit,
+		LIMIT $4 OFFSET $5`,
+		statusFilter, channelID, query, limit, offset,
 	)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -407,9 +421,79 @@ func (r *Repository) ListVideosAdmin(ctx context.Context, statusFilter, channelI
 			&row.IsDub, &row.IsEmbeddable, &row.AllowedRegions, &row.BlockedRegions,
 			&row.AvailabilityStatus, &row.ExpiresAt,
 		); err != nil {
+			return nil, 0, err
+		}
+		out = append(out, row)
+	}
+	return out, total, rows.Err()
+}
+
+func (r *Repository) GetChannelStatsAdmin(ctx context.Context) ([]ports.AdminChannelRow, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT c.channel_id, c.handle, c.name, COALESCE(c.category, 'ANIME'), c.region_group,
+		       c.default_audio_lang, c.default_sub_langs, c.priority,
+		       COUNT(DISTINCT v.video_id)::int AS video_count,
+		       COUNT(DISTINCT p.playlist_id) FILTER (WHERE p.anilist_id IS NOT NULL)::int AS matched_pl,
+		       COUNT(DISTINCT p.playlist_id)::int AS total_pl,
+		       c.last_rss_checked_at, c.last_playlist_checked_at
+		FROM public.official_channels c
+		LEFT JOIN public.anime_videos v ON v.channel_id = c.channel_id
+		LEFT JOIN public.channel_playlists p ON p.channel_id = c.channel_id
+		WHERE c.is_active = TRUE
+		GROUP BY c.channel_id
+		ORDER BY video_count DESC, matched_pl DESC, c.priority ASC, c.name ASC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make([]ports.AdminChannelRow, 0)
+	for rows.Next() {
+		var row ports.AdminChannelRow
+		if err := rows.Scan(
+			&row.ChannelID, &row.Handle, &row.Name, &row.Category, &row.RegionGroup,
+			&row.DefaultAudioLang, &row.DefaultSubLangs, &row.Priority,
+			&row.VideoCount, &row.MatchedPlaylistCount, &row.TotalPlaylistCount,
+			&row.LastRSSCheckedAt, &row.LastPlaylistCheckedAt,
+		); err != nil {
 			return nil, err
 		}
 		out = append(out, row)
+	}
+	return out, rows.Err()
+}
+
+func (r *Repository) ListUnmatchedPlaylists(ctx context.Context, limit int) ([]domain.ChannelPlaylist, error) {
+	if limit <= 0 || limit > 2000 {
+		limit = 300
+	}
+	rows, err := r.pool.Query(ctx, `
+		SELECT p.playlist_id, p.channel_id, p.title, p.description, p.audio_lang, p.sub_langs,
+		       p.is_dub, p.availability_type, p.expires_at, p.item_count
+		FROM public.channel_playlists p
+		JOIN public.official_channels c ON c.channel_id = p.channel_id
+		WHERE p.anilist_id IS NULL
+		  AND p.is_ignored = FALSE
+		  AND c.is_active = TRUE
+		ORDER BY c.priority ASC, p.item_count DESC
+		LIMIT $1`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var out []domain.ChannelPlaylist
+	for rows.Next() {
+		var p domain.ChannelPlaylist
+		var avail string
+		if err := rows.Scan(
+			&p.PlaylistID, &p.ChannelID, &p.Title, &p.Description, &p.AudioLang,
+			&p.SubLangs, &p.IsDub, &avail, &p.ExpiresAt, &p.ItemCount,
+		); err != nil {
+			return nil, err
+		}
+		p.AvailabilityType = domain.AvailabilityType(avail)
+		out = append(out, p)
 	}
 	return out, rows.Err()
 }

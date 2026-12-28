@@ -12,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -40,14 +37,9 @@ import com.dirzaaulia.yomiru.screen.home.YomiruMenu
 @Composable
 fun ExpressiveFloatingBar(
     modifier: Modifier = Modifier,
-    selectedMenu: YomiruMenu = YomiruMenu.Anime,
-    isLoggedIn: Boolean = false,
+    selectedMenu: YomiruMenu = YomiruMenu.Watch,
     onMenuSelected: (YomiruMenu) -> Unit = {},
-    onMyListClick: () -> Unit = {},
-    onSyncClick: () -> Unit = {}
 ) {
-    val isManga = selectedMenu == YomiruMenu.Manga
-
     Surface(
         modifier = modifier.padding(bottom = 16.dp),
         shape = CircleShape,
@@ -56,64 +48,31 @@ fun ExpressiveFloatingBar(
         shadowElevation = 10.dp,
         border = BorderStroke(
             width = 1.5.dp,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+            color = MaterialTheme.colorScheme.onSurface,
+        ),
     ) {
         Row(
             modifier = Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             FloatingBarItem(
                 label = "Watch",
                 icon = Icons.Default.PlayCircle,
                 isSelected = selectedMenu == YomiruMenu.Watch,
-                onClick = { onMenuSelected(YomiruMenu.Watch) }
+                onClick = { onMenuSelected(YomiruMenu.Watch) },
             )
-
             FloatingBarItem(
                 label = "Anime",
                 icon = Icons.Default.Tv,
                 isSelected = selectedMenu == YomiruMenu.Anime,
-                onClick = { onMenuSelected(YomiruMenu.Anime) }
+                onClick = { onMenuSelected(YomiruMenu.Anime) },
             )
-
-            // Middle Distinct Action Badge (My List when logged in, Sync AniList when not logged in)
-            Surface(
-                shape = CutCornerShape(topStart = 8.dp, bottomEnd = 8.dp, topEnd = 4.dp, bottomStart = 4.dp),
-                color = if (isLoggedIn) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = if (isLoggedIn) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface),
-                modifier = Modifier
-                    .clip(CutCornerShape(topStart = 8.dp, bottomEnd = 8.dp, topEnd = 4.dp, bottomStart = 4.dp))
-                    .clickable {
-                        if (isLoggedIn) onMyListClick() else onSyncClick()
-                    }
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (isLoggedIn) Icons.Default.Bookmark else Icons.Default.AutoAwesome,
-                        contentDescription = if (isLoggedIn) "My List" else "Connect AniList Account",
-                        tint = if (isLoggedIn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = if (isLoggedIn) "LIST" else "SYNC",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Black
-                    )
-                }
-            }
-
             FloatingBarItem(
                 label = "Manga",
                 icon = Icons.AutoMirrored.Filled.MenuBook,
-                isSelected = isManga,
-                onClick = { onMenuSelected(YomiruMenu.Manga) }
+                isSelected = selectedMenu == YomiruMenu.Manga,
+                onClick = { onMenuSelected(YomiruMenu.Manga) },
             )
         }
     }
@@ -125,51 +84,45 @@ private fun FloatingBarItem(
     label: String,
     icon: ImageVector,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = tween(durationMillis = 300),
-        label = "ItemBgColor"
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+        animationSpec = tween(250),
+        label = "floatingBarBg",
     )
-
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(durationMillis = 300),
-        label = "ItemContentColor"
+        targetValue = if (isSelected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+        animationSpec = tween(250),
+        label = "floatingBarContent",
     )
-
-    val interactionSource = remember { MutableInteractionSource() }
 
     Surface(
+        shape = CircleShape,
+        color = backgroundColor,
+        contentColor = contentColor,
         modifier = Modifier
             .clip(CircleShape)
             .clickable(
-                interactionSource = interactionSource,
+                interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = onClick
+                onClick = onClick,
             ),
-        shape = CircleShape,
-        color = backgroundColor,
-        contentColor = contentColor
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp),
             )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (isSelected) FontWeight.Black else FontWeight.SemiBold,
             )
         }
     }

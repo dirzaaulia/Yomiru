@@ -160,7 +160,14 @@ func CleanSeriesTitle(raw string) string {
 		s = strings.ReplaceAll(s, sep, " ")
 	}
 	lower := strings.ToLower(s)
-	for _, noise := range []string{"multi-sub", "multi sub", "eng sub", "sub indo", "indonesia sub", "full episode", "full episodes", "limited time", "free"} {
+	for _, noise := range []string{
+		"multi-sub", "multi sub", "eng sub", "english sub", "sub indo", "indonesia sub",
+		"takarir indonesia", "daftar lengkap", "lengkap", "limited-time broadcast",
+		"limited time", "full episode", "full episodes", "free", "พากย์ไทย", "vietsub",
+		"malay sub", "hindi dub", "telugu dub", "tagalog dub", "eng dub", "english dub",
+		"ani-one", "muse asia", "muse indonesia", "muse india", "muse thailand",
+		"muse vietnam", "muse malaysia", "muse philippines",
+	} {
 		if idx := strings.Index(lower, noise); idx >= 0 {
 			s = s[:idx] + " " + s[idx+len(noise):]
 			lower = strings.ToLower(s)

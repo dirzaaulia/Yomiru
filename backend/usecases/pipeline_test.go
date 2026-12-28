@@ -71,10 +71,16 @@ func (f *fakeRepo) LogEvent(context.Context, domain.IngestionEvent) error { retu
 func (f *fakeRepo) GetTelemetrySnapshot(context.Context) (ports.TelemetrySnapshot, error) {
 	return ports.TelemetrySnapshot{}, nil
 }
-func (f *fakeRepo) ListVideosAdmin(context.Context, string, string, string, int) ([]ports.AdminVideoRow, error) {
-	return nil, nil
+func (f *fakeRepo) ListVideosAdmin(context.Context, string, string, string, int, int) ([]ports.AdminVideoRow, int, error) {
+	return nil, 0, nil
 }
 func (f *fakeRepo) ListRecentEvents(context.Context, int) ([]ports.AdminEventRow, error) {
+	return nil, nil
+}
+func (f *fakeRepo) GetChannelStatsAdmin(context.Context) ([]ports.AdminChannelRow, error) {
+	return nil, nil
+}
+func (f *fakeRepo) ListUnmatchedPlaylists(context.Context, int) ([]domain.ChannelPlaylist, error) {
 	return nil, nil
 }
 func (f *fakeRepo) GetCatalogForCountry(context.Context, string, string, int, int) ([]ports.CatalogRow, error) {

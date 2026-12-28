@@ -39,8 +39,12 @@ android {
         )
 
         // Watch Backend & Ads / Billing config (defaults to official Google test IDs in debug)
-        buildConfigField("String", "YOMIRU_EDGE_URL", getLocalProperty("YOMIRU_EDGE_URL", project).ifEmpty { "\"https://edge.yomiru.dirzaaulia.com\"" })
-        buildConfigField("String", "YOMIRU_API_URL", getLocalProperty("YOMIRU_API_URL", project).ifEmpty { "\"https://api.yomiru.dirzaaulia.com\"" })
+        val yomiruEdgeUrl = getRawLocalProperty("YOMIRU_EDGE_URL", project)
+            .ifBlank { "https://edge.yomiru.dirzaaulia.com" }
+        val yomiruApiUrl = getRawLocalProperty("YOMIRU_API_URL", project)
+            .ifBlank { "https://api.yomiru.dirzaaulia.com" }
+        buildConfigField("String", "YOMIRU_EDGE_URL", "\"$yomiruEdgeUrl\"")
+        buildConfigField("String", "YOMIRU_API_URL", "\"$yomiruApiUrl\"")
         buildConfigField("String", "ADMOB_BANNER_ID", getLocalProperty("ADMOB_BANNER_ID", project))
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", getLocalProperty("ADMOB_INTERSTITIAL_ID", project))
         buildConfigField("String", "ADMOB_NATIVE_ID", getLocalProperty("ADMOB_NATIVE_ID", project))

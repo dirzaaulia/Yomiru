@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit
 
 object KtorClientQualifiers {
     const val ANILIST_HTTP_CLIENT = "AniListHttpClient"
+    const val YOMIRU_HTTP_CLIENT = "YomiruHttpClient"
 }
 
 class AniListAuthInterceptor(
@@ -118,6 +119,33 @@ private fun createAniListHttpClient(
     }
 }
 
+private fun createYomiruHttpClient(
+    context: Context,
+): HttpClient {
+    return HttpClient(OkHttp) {
+        expectSuccess = true
+        engine {
+            addInterceptor(ChuckerInterceptor(context))
+            config {
+                connectTimeout(timeout = 30L, unit = TimeUnit.SECONDS)
+                writeTimeout(timeout = 30L, unit = TimeUnit.SECONDS)
+                readTimeout(timeout = 30L, unit = TimeUnit.SECONDS)
+            }
+        }
+        install(ContentNegotiation) {
+            json(Json {
+                isLenient = true
+                ignoreUnknownKeys = true
+                coerceInputValues = true
+            })
+        }
+        install(Logging) {
+            logger = Logger.ANDROID
+            level = LogLevel.HEADERS
+        }
+    }
+}
+
 val networkModule = module {
 
     single { DataStoreRepository(context = get()) }
@@ -127,5 +155,9 @@ val networkModule = module {
             context = get(),
             dataStore = get()
         )
+    }
+
+    single(named(KtorClientQualifiers.YOMIRU_HTTP_CLIENT)) {
+        createYomiruHttpClient(context = get())
     }
 }

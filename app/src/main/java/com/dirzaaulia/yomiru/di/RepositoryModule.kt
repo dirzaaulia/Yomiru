@@ -17,7 +17,7 @@ val repositoryModule = module {
     }
     single<WatchRepository> {
         WatchRepositoryImpl(
-            httpClient = get(named(KtorClientQualifiers.ANILIST_HTTP_CLIENT))
+            httpClient = get(named(KtorClientQualifiers.YOMIRU_HTTP_CLIENT))
         )
     }
     single { AdMobManager(androidContext()) }

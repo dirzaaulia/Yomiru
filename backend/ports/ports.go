@@ -32,10 +32,29 @@ type Repository interface {
 	RecordQuota(ctx context.Context, bucket string, units int) error
 	LogEvent(ctx context.Context, ev domain.IngestionEvent) error
 	GetTelemetrySnapshot(ctx context.Context) (TelemetrySnapshot, error)
-	ListVideosAdmin(ctx context.Context, statusFilter, channelID, query string, limit int) ([]AdminVideoRow, error)
+	ListVideosAdmin(ctx context.Context, statusFilter, channelID, query string, limit, offset int) ([]AdminVideoRow, int, error)
 	ListRecentEvents(ctx context.Context, limit int) ([]AdminEventRow, error)
+	GetChannelStatsAdmin(ctx context.Context) ([]AdminChannelRow, error)
 	GetCatalogForCountry(ctx context.Context, country, filter string, limit, offset int) ([]CatalogRow, error)
 	GetEpisodesForCountry(ctx context.Context, anilistID int, country string) ([]EpisodeRow, error)
+	ListUnmatchedPlaylists(ctx context.Context, limit int) ([]domain.ChannelPlaylist, error)
+}
+
+// AdminChannelRow represents an official channel enriched with live ingest counts.
+type AdminChannelRow struct {
+	ChannelID             string     `json:"ChannelID"`
+	Handle                string     `json:"Handle"`
+	Name                  string     `json:"Name"`
+	Category              string     `json:"Category"`
+	RegionGroup           string     `json:"RegionGroup"`
+	DefaultAudioLang      string     `json:"DefaultAudioLang"`
+	DefaultSubLangs       []string   `json:"DefaultSubLangs"`
+	Priority              int        `json:"Priority"`
+	VideoCount            int        `json:"VideoCount"`
+	MatchedPlaylistCount  int        `json:"MatchedPlaylistCount"`
+	TotalPlaylistCount    int        `json:"TotalPlaylistCount"`
+	LastRSSCheckedAt      *time.Time `json:"LastRSSCheckedAt"`
+	LastPlaylistCheckedAt *time.Time `json:"LastPlaylistCheckedAt"`
 }
 
 // CatalogRow matches Android WatchCatalogItem snake_case JSON schema.
