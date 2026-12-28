@@ -70,7 +70,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -154,9 +155,6 @@ dependencies {
 
     //Jetpack Paging
     implementation(libs.bundles.paging)
-
-    //Media3
-    implementation(libs.bundles.media3)
 
     //Browser - Custom Tab Intent
     implementation(libs.androidx.browser)
